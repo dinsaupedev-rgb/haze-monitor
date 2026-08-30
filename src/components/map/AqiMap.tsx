@@ -24,6 +24,7 @@ function MapEventHandler() {
     lng2: number;
   } | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const initializedRef = useRef(false);
 
   // Debounce bounds by 500ms
   useEffect(() => {
@@ -42,6 +43,22 @@ function MapEventHandler() {
       }
     };
   }, [rawBounds]);
+
+  // Fetch initial bounds on first map load
+  useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+    const b = map.getBounds();
+    const initial = {
+      lat1: b.getSouthWest().lat,
+      lng1: b.getSouthWest().lng,
+      lat2: b.getNorthEast().lat,
+      lng2: b.getNorthEast().lng,
+    };
+    setRawBounds(initial);
+    // Skip debounce for initial load
+    setDebouncedBounds(initial);
+  }, [map]);
 
   useMapEvents({
     moveend() {
