@@ -19,14 +19,12 @@ test.describe("API Routes", () => {
     expect(first).toHaveProperty("lng");
   });
 
-  test("GET /api/aqi/search requires minimum 1 char keyword", async ({
+  test("GET /api/aqi/search returns 400 for empty keyword", async ({
     request,
   }) => {
     const res = await request.get("/api/aqi/search?keyword=");
-    expect(res.ok()).toBeTruthy();
-    const body = await res.json();
-    // Empty keyword returns 400 or empty results
-    expect(body.results.length).toBe(0);
+    // Empty keyword returns 400 (missing required param)
+    expect(res.status()).toBe(400);
   });
 
   test("GET /api/aqi/city/singapore-singapore returns AQI data", async ({
@@ -116,13 +114,10 @@ test.describe("Home Page (/)", () => {
     await expect(page.locator(".leaflet-container")).toBeVisible({
       timeout: 15_000,
     });
-    // Leaflet SVG circles (CircleMarker) render as SVG <circle> with class leaflet-interactive
-    // or as <path> in SVG overlay. Check for either SVG overlay or interactive elements.
-    const svgOverlay = page.locator("svg.leaflet-zoom-animated");
-    await expect(svgOverlay).toBeVisible({ timeout: 20_000 });
-    // After initial bounds fetch, there should be SVG circle elements
-    const circles = page.locator("svg.leaflet-zoom-animated circle");
-    await expect(circles.first()).toBeVisible({ timeout: 20_000 });
+    // Leaflet renders CircleMarker as <path> with class "leaflet-interactive"
+    // inside the SVG overlay pane
+    const interactivePaths = page.locator("path.leaflet-interactive");
+    await expect(interactivePaths.first()).toBeVisible({ timeout: 20_000 });
   });
 });
 
