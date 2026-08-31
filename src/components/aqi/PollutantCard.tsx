@@ -24,7 +24,7 @@ function getBarMeta(name: string, value: number): { color: string; width: string
     co: [4.4, 9.4, 12.4, 15.4],
   };
 
-  const colors = ["#00e400", "#ffff00", "#ff7e00", "#ff0000", "#8f3f97"];
+  const colors = ["#39ff14", "#f0ff00", "#ff7e00", "#ff0040", "#b400ff"];
   const t = thresholds[name] ?? thresholds.pm25;
 
   let colorIdx = 0;
@@ -45,44 +45,85 @@ export default function PollutantCard({ reading, dominantPollutant, className = 
 
   return (
     <div
-      className={`rounded-xl border p-4 transition-colors ${
-        isDominant
-          ? "border-blue-500/50 bg-blue-500/10 dark:bg-blue-500/5"
-          : "border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900"
+      className={`rounded-xl p-4 transition-all duration-300 hover:scale-[1.02] ${
+        isDominant ? "neon-glow-cyan-intense" : "neon-glow-cyan"
       } ${className}`}
+      style={{
+        backgroundColor: isDominant
+          ? "rgba(0, 240, 255, 0.06)"
+          : "rgba(13, 13, 26, 0.7)",
+        backdropFilter: "blur(12px)",
+      }}
     >
+      {/* Dominant indicator badge */}
+      {isDominant && (
+        <div
+          className="inline-flex items-center gap-1 mb-2 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest animate-neon-pulse"
+          style={{
+            backgroundColor: "rgba(0, 240, 255, 0.1)",
+            border: "1px solid rgba(0, 240, 255, 0.4)",
+            color: "#00f0ff",
+            textShadow: "0 0 6px rgba(0, 240, 255, 0.5)",
+            fontFamily: "var(--font-jetbrains), monospace",
+          }}
+        >
+          ● Dominant
+        </div>
+      )}
+
       {/* Header: abbreviation + full name */}
       <div className="flex items-baseline gap-2 mb-2">
-        <span className="text-sm font-bold uppercase tracking-wide text-neutral-900 dark:text-white">
+        <span
+          className="text-sm font-bold uppercase tracking-wide"
+          style={{
+            color: isDominant ? "#00f0ff" : "#e0e0e0",
+            textShadow: isDominant ? "0 0 6px rgba(0, 240, 255, 0.4)" : "none",
+          }}
+        >
           {reading.name}
         </span>
-        <span className="text-xs text-neutral-500 dark:text-neutral-400 truncate">
+        <span className="text-xs opacity-50 truncate" style={{ color: "#8b8ba0" }}>
           {reading.fullName}
         </span>
       </div>
 
       {/* Value + unit */}
-      <div className="text-2xl font-semibold text-neutral-900 dark:text-white mb-2">
-        {reading.value}
-        <span className="text-sm font-normal ml-1 text-neutral-500 dark:text-neutral-400">
+      <div className="mb-3">
+        <span
+          className="text-2xl font-semibold"
+          style={{
+            color: "#ffffff",
+            fontFamily: "var(--font-jetbrains), monospace",
+            textShadow: "0 0 8px rgba(255, 255, 255, 0.1)",
+          }}
+        >
+          {reading.value}
+        </span>
+        <span
+          className="text-sm font-normal ml-1 opacity-40"
+          style={{
+            color: "#8b8ba0",
+            fontFamily: "var(--font-jetbrains), monospace",
+          }}
+        >
           {reading.unit}
         </span>
       </div>
 
-      {/* Indicator bar */}
-      <div className="w-full h-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden mb-1">
+      {/* Indicator bar with neon glow */}
+      <div
+        className="w-full h-1.5 rounded-full overflow-hidden mb-1"
+        style={{ backgroundColor: "rgba(0, 240, 255, 0.06)" }}
+      >
         <div
           className="h-full rounded-full transition-all duration-500"
-          style={{ width: barWidth, backgroundColor: barColor }}
+          style={{
+            width: barWidth,
+            background: `linear-gradient(90deg, ${barColor}90, ${barColor})`,
+            boxShadow: `0 0 6px ${barColor}60, 0 0 12px ${barColor}30`,
+          }}
         />
       </div>
-
-      {/* Dominant label */}
-      {isDominant && (
-        <p className="text-[10px] font-medium text-blue-500 dark:text-blue-400 mt-1">
-          Dominant Pollutant
-        </p>
-      )}
     </div>
   );
 }

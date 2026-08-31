@@ -4,31 +4,394 @@
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, "SF Mono",
+    Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-/* Leaflet map container must have explicit height */
+/* ============================
+   CYBERPUNK / SYNTHWAVE DESIGN TOKENS
+   ============================ */
+:root {
+  --cyber-bg-primary: #0a0a0f;
+  --cyber-bg-secondary: #0d0d1a;
+  --cyber-bg-card: rgba(13, 13, 26, 0.8);
+  --cyber-bg-glass: rgba(13, 13, 26, 0.65);
+
+  --cyber-cyan: #00f0ff;
+  --cyber-cyan-dim: #00a3b4;
+  --cyber-pink: #ff00aa;
+  --cyber-pink-dim: #b3007a;
+  --cyber-purple: #b400ff;
+  --cyber-purple-dim: #7b00b3;
+  --cyber-yellow: #f0ff00;
+  --cyber-green: #39ff14;
+  --cyber-red: #ff0040;
+  --cyber-orange: #ff7e00;
+
+  --glow-cyan: 0 0 7px #00f0ff, 0 0 10px #00f0ff, 0 0 21px #00f0ff, 0 0 42px #0fa;
+  --glow-pink: 0 0 7px #ff00aa, 0 0 10px #ff00aa, 0 0 21px #ff00aa, 0 0 42px #ff00aa;
+  --glow-purple: 0 0 7px #b400ff, 0 0 10px #b400ff, 0 0 21px #b400ff;
+  --glow-green: 0 0 7px #39ff14, 0 0 10px #39ff14, 0 0 21px #39ff14;
+
+  --cyber-border: rgba(0, 240, 255, 0.15);
+  --cyber-border-hover: rgba(0, 240, 255, 0.4);
+}
+
+/* ============================
+   BASE STYLES
+   ============================ */
+body {
+  background-color: var(--cyber-bg-primary) !important;
+  color: #e0e0e0 !important;
+}
+
+.dark body {
+  background-color: var(--cyber-bg-primary);
+}
+
+/* ============================
+   SCANLINE OVERLAY
+   ============================ */
+.scanline-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  mix-blend-mode: multiply;
+}
+
+/* ============================
+   GRID BACKGROUND PATTERN
+   ============================ */
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ============================
+   NEON GLOW UTILITIES
+   ============================ */
+.neon-glow-cyan {
+  box-shadow:
+    0 0 5px rgba(0, 240, 255, 0.3),
+    0 0 10px rgba(0, 240, 255, 0.15),
+    0 0 20px rgba(0, 240, 255, 0.08),
+    inset 0 0 5px rgba(0, 240, 255, 0.05);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+.neon-glow-cyan-intense {
+  box-shadow:
+    0 0 7px rgba(0, 240, 255, 0.5),
+    0 0 15px rgba(0, 240, 255, 0.3),
+    0 0 30px rgba(0, 240, 255, 0.15),
+    0 0 60px rgba(0, 240, 255, 0.07);
+  border: 1px solid rgba(0, 240, 255, 0.5);
+}
+
+.neon-glow-pink {
+  box-shadow:
+    0 0 5px rgba(255, 0, 170, 0.3),
+    0 0 10px rgba(255, 0, 170, 0.15),
+    0 0 20px rgba(255, 0, 170, 0.08),
+    inset 0 0 5px rgba(255, 0, 170, 0.05);
+  border: 1px solid rgba(255, 0, 170, 0.3);
+}
+
+.neon-glow-purple {
+  box-shadow:
+    0 0 5px rgba(180, 0, 255, 0.3),
+    0 0 10px rgba(180, 0, 255, 0.15),
+    0 0 20px rgba(180, 0, 255, 0.08),
+    inset 0 0 5px rgba(180, 0, 255, 0.05);
+  border: 1px solid rgba(180, 0, 255, 0.3);
+}
+
+.neon-text-cyan {
+  color: #00f0ff;
+  text-shadow: 0 0 7px rgba(0, 240, 255, 0.6), 0 0 15px rgba(0, 240, 255, 0.3), 0 0 30px rgba(0, 240, 255, 0.15);
+}
+
+.neon-text-pink {
+  color: #ff00aa;
+  text-shadow: 0 0 7px rgba(255, 0, 170, 0.6), 0 0 15px rgba(255, 0, 170, 0.3), 0 0 30px rgba(255, 0, 170, 0.15);
+}
+
+.neon-text-purple {
+  color: #b400ff;
+  text-shadow: 0 0 7px rgba(180, 0, 255, 0.6), 0 0 15px rgba(180, 0, 255, 0.3);
+}
+
+/* ============================
+   GLASSMORPHISM CARD
+   ============================ */
+.cyber-glass {
+  background: rgba(13, 13, 26, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 240, 255, 0.12);
+  border-radius: 12px;
+}
+
+.cyber-glass:hover {
+  border-color: rgba(0, 240, 255, 0.35);
+  box-shadow:
+    0 0 8px rgba(0, 240, 255, 0.15),
+    0 0 16px rgba(0, 240, 255, 0.05);
+}
+
+/* ============================
+   GLITCH ANIMATION (Logo)
+   ============================ */
+@keyframes glitch {
+  0%, 100% { text-shadow: 2px 0 #ff00aa, -2px 0 #00f0ff; }
+  10% { text-shadow: -2px -1px #ff00aa, 2px 1px #00f0ff; }
+  20% { text-shadow: 2px 1px #ff00aa, -2px -1px #00f0ff; }
+  30% { text-shadow: -1px 2px #ff00aa, 1px -2px #00f0ff; }
+  40% { text-shadow: 1px -1px #ff00aa, -1px 2px #00f0ff; }
+  50% { text-shadow: -2px 0 #ff00aa, 2px 0 #00f0ff; }
+  60% { text-shadow: 2px 2px #ff00aa, -2px -2px #00f0ff; }
+  70% { text-shadow: -1px -1px #ff00aa, 1px 1px #00f0ff; }
+  80% { text-shadow: 2px -2px #ff00aa, -2px 2px #00f0ff; }
+  90% { text-shadow: -2px 1px #ff00aa, 2px -1px #00f0ff; }
+}
+
+.glitch-text {
+  animation: glitch 4s infinite;
+  position: relative;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.glitch-text::before {
+  color: #00f0ff;
+  animation: glitch-clip-1 3s infinite linear alternate-reverse;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+  transform: translate(-2px, -1px);
+  opacity: 0.7;
+}
+
+.glitch-text::after {
+  color: #ff00aa;
+  animation: glitch-clip-2 3s infinite linear alternate-reverse;
+  clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+  transform: translate(2px, 1px);
+  opacity: 0.7;
+}
+
+@keyframes glitch-clip-1 {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 40%, 0 40%); }
+  10% { clip-path: polygon(0 15%, 100% 15%, 100% 55%, 0 55%); }
+  20% { clip-path: polygon(0 5%, 100% 5%, 100% 35%, 0 35%); }
+  30% { clip-path: polygon(0 25%, 100% 25%, 100% 65%, 0 65%); }
+  40% { clip-path: polygon(0 10%, 100% 10%, 100% 50%, 0 50%); }
+  50% { clip-path: polygon(0 20%, 100% 20%, 100% 60%, 0 60%); }
+  60% { clip-path: polygon(0 0%, 100% 0%, 100% 30%, 0 30%); }
+  70% { clip-path: polygon(0 30%, 100% 30%, 100% 70%, 0 70%); }
+  80% { clip-path: polygon(0 5%, 100% 5%, 100% 45%, 0 45%); }
+  90% { clip-path: polygon(0 15%, 100% 15%, 100% 55%, 0 55%); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 40%, 0 40%); }
+}
+
+@keyframes glitch-clip-2 {
+  0% { clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%); }
+  10% { clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%); }
+  20% { clip-path: polygon(0 50%, 100% 50%, 100% 90%, 0 90%); }
+  30% { clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%); }
+  40% { clip-path: polygon(0 70%, 100% 70%, 100% 95%, 0 95%); }
+  50% { clip-path: polygon(0 55%, 100% 55%, 100% 85%, 0 85%); }
+  60% { clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%); }
+  70% { clip-path: polygon(0 50%, 100% 50%, 100% 90%, 0 90%); }
+  80% { clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%); }
+  90% { clip-path: polygon(0 55%, 100% 55%, 100% 95%, 0 95%); }
+  100% { clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%); }
+}
+
+/* ============================
+   PULSE ANIMATION (Gauge Ring)
+   ============================ */
+@keyframes neon-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 20px currentColor; }
+  50% { opacity: 0.7; box-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 40px currentColor; }
+}
+
+@keyframes rotate-scan {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-neon-pulse {
+  animation: neon-pulse 2s ease-in-out infinite;
+}
+
+.animate-rotate-scan {
+  animation: rotate-scan 8s linear infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.4s ease-out forwards;
+}
+
+/* ============================
+   NEON GRADIENT BORDER
+   ============================ */
+.neon-border-gradient {
+  position: relative;
+  border: 1px solid transparent;
+}
+
+.neon-border-gradient::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #00f0ff, #b400ff, #ff00aa, #00f0ff);
+  background-size: 300% 300%;
+  animation: gradient-shift 6s ease infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ============================
+   CUSTOM SCROLLBAR
+   ============================ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1a1a2e;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 240, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2a2a4e;
+  border-color: rgba(0, 240, 255, 0.3);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1a1a2e #0a0a0f;
+}
+
+/* ============================
+   LEAFLET MAP DARK OVERRIDES
+   ============================ */
 .leaflet-container {
   width: 100%;
   height: 100%;
   min-height: 400px;
 }
 
-/* Dark mode overrides for Leaflet */
 .dark .leaflet-tile-pane {
-  filter: brightness(0.85) contrast(1.1);
+  filter: brightness(0.75) contrast(1.15) saturate(1.2) hue-rotate(10deg);
 }
 
 .dark .leaflet-control-zoom a {
-  background-color: #27272a;
-  color: #fafafa;
-  border-color: #3f3f46;
+  background-color: rgba(13, 13, 26, 0.9);
+  color: #00f0ff;
+  border-color: rgba(0, 240, 255, 0.2);
+}
+
+.dark .leaflet-control-zoom a:hover {
+  background-color: rgba(0, 240, 255, 0.1);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.2);
 }
 
 .dark .leaflet-control-attribution {
-  background-color: rgba(24, 24, 27, 0.8);
-  color: #a1a1aa;
+  background-color: rgba(13, 13, 26, 0.85);
+  color: #4a4a6a;
+  border-top: 1px solid rgba(0, 240, 255, 0.08);
 }
 
 .dark .leaflet-control-attribution a {
-  color: #a1a1aa;
+  color: #00a3b4;
+}
+
+.dark .leaflet-popup-content-wrapper {
+  background: rgba(13, 13, 26, 0.95);
+  color: #e0e0e0;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  box-shadow:
+    0 0 10px rgba(0, 240, 255, 0.1),
+    0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.dark .leaflet-popup-content {
+  color: #e0e0e0;
+  margin: 0;
+}
+
+.dark .leaflet-popup-tip {
+  background: rgba(13, 13, 26, 0.95);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+}
+
+.dark .leaflet-popup-close-button {
+  color: #00f0ff;
+}
+
+.dark .leaflet-popup-close-button:hover {
+  color: #ff00aa;
+}
+
+/* ============================
+   AQI CATEGORY GLOW UTILITIES
+   ============================ */
+.aqi-glow-good {
+  box-shadow: 0 0 8px rgba(0, 228, 0, 0.3), 0 0 16px rgba(0, 228, 0, 0.1);
+}
+.aqi-glow-moderate {
+  box-shadow: 0 0 8px rgba(255, 255, 0, 0.3), 0 0 16px rgba(255, 255, 0, 0.1);
+}
+.aqi-glow-usg {
+  box-shadow: 0 0 8px rgba(255, 126, 0, 0.3), 0 0 16px rgba(255, 126, 0, 0.1);
+}
+.aqi-glow-unhealthy {
+  box-shadow: 0 0 8px rgba(255, 0, 0, 0.3), 0 0 16px rgba(255, 0, 0, 0.1);
+}
+.aqi-glow-very-unhealthy {
+  box-shadow: 0 0 8px rgba(143, 63, 151, 0.3), 0 0 16px rgba(143, 63, 151, 0.1);
+}
+.aqi-glow-hazardous {
+  box-shadow: 0 0 8px rgba(126, 0, 35, 0.4), 0 0 16px rgba(126, 0, 35, 0.2);
 }

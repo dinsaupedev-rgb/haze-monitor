@@ -23,12 +23,12 @@ interface AqiTrendChartProps {
   className?: string;
 }
 
-const COLORS = [
-  "#3b82f6", // blue
-  "#ef4444", // red
-  "#22c55e", // green
-  "#f59e0b", // amber
-  "#8b5cf6", // violet
+const NEON_COLORS = [
+  "#00f0ff", // cyan
+  "#ff00aa", // pink
+  "#b400ff", // purple
+  "#39ff14", // green
+  "#f0ff00", // yellow
 ];
 
 function CustomTooltip({
@@ -43,10 +43,37 @@ function CustomTooltip({
   if (!active || !payload?.length) return null;
 
   return (
-    <div className="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-lg shadow-md px-3 py-2">
-      <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">{label}</p>
+    <div
+      style={{
+        backgroundColor: "rgba(13, 13, 26, 0.95)",
+        border: "1px solid rgba(0, 240, 255, 0.3)",
+        borderRadius: "10px",
+        boxShadow: "0 0 12px rgba(0, 240, 255, 0.15), 0 4px 20px rgba(0, 0, 0, 0.5)",
+        padding: "10px 14px",
+        backdropFilter: "blur(8px)",
+      }}
+    >
+      <p
+        style={{
+          fontSize: "11px",
+          color: "#8b8ba0",
+          marginBottom: "4px",
+          fontFamily: "var(--font-jetbrains), monospace",
+        }}
+      >
+        {label}
+      </p>
       {payload.map((entry) => (
-        <p key={entry.name} className="text-xs font-medium" style={{ color: entry.color }}>
+        <p
+          key={entry.name}
+          style={{
+            fontSize: "12px",
+            fontWeight: 600,
+            color: entry.color,
+            textShadow: `0 0 6px ${entry.color}60`,
+            fontFamily: "var(--font-jetbrains), monospace",
+          }}
+        >
           {entry.name}: AQI {entry.value}
         </p>
       ))}
@@ -57,37 +84,63 @@ function CustomTooltip({
 export default function AqiTrendChart({ data, cities, height = 300, className = "" }: AqiTrendChartProps) {
   if (!data.length || !cities.length) {
     return (
-      <div className={`w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-8 shadow-sm flex items-center justify-center ${className}`} style={{ height }}>
-        <p className="text-neutral-400 dark:text-neutral-500 text-sm">No trend data available</p>
+      <div
+        className={`w-full cyber-glass p-8 flex items-center justify-center ${className}`}
+        style={{ height }}
+      >
+        <p className="opacity-40 text-sm" style={{ color: "#8b8ba0" }}>
+          No trend data available
+        </p>
       </div>
     );
   }
 
-  const cityColors = cities.map((c, i) => c.color || COLORS[i % COLORS.length]);
+  const cityColors = cities.map((c, i) => c.color || NEON_COLORS[i % NEON_COLORS.length]);
 
   return (
-    <div className={`w-full rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-4 shadow-sm ${className}`}>
-      <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-4">
+    <div className={`w-full cyber-glass p-4 ${className}`}>
+      <h3
+        className="text-sm font-semibold mb-4 uppercase tracking-wider neon-text-cyan"
+        style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+      >
         24 h Trend
       </h3>
       <div style={{ height: height - 50 }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#374151" strokeOpacity={0.15} />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke="rgba(0, 240, 255, 0.06)"
+              strokeOpacity={1}
+            />
             <XAxis
               dataKey="time"
-              tick={{ fontSize: 11, fill: "#9ca3af" }}
+              tick={{
+                fontSize: 10,
+                fill: "#4a4a6a",
+                fontFamily: "var(--font-jetbrains), monospace",
+              }}
               tickLine={false}
-              axisLine={false}
+              axisLine={{ stroke: "rgba(0, 240, 255, 0.08)" }}
             />
             <YAxis
-              tick={{ fontSize: 11, fill: "#9ca3af" }}
+              tick={{
+                fontSize: 10,
+                fill: "#4a4a6a",
+                fontFamily: "var(--font-jetbrains), monospace",
+              }}
               tickLine={false}
-              axisLine={false}
+              axisLine={{ stroke: "rgba(0, 240, 255, 0.08)" }}
               domain={[0, "auto"]}
             />
             <Tooltip content={<CustomTooltip />} />
-            <Legend wrapperStyle={{ fontSize: "11px" }} />
+            <Legend
+              wrapperStyle={{
+                fontSize: "11px",
+                color: "#8b8ba0",
+                fontFamily: "var(--font-jetbrains), monospace",
+              }}
+            />
             {cities.map((city, i) => (
               <Line
                 key={city.slug}
@@ -97,7 +150,16 @@ export default function AqiTrendChart({ data, cities, height = 300, className = 
                 stroke={cityColors[i]}
                 strokeWidth={2.5}
                 dot={false}
-                activeDot={{ r: 5, stroke: cityColors[i], strokeWidth: 2, fill: "#fff" }}
+                activeDot={{
+                  r: 5,
+                  stroke: cityColors[i],
+                  strokeWidth: 2,
+                  fill: "#0a0a0f",
+                  filter: `drop-shadow(0 0 4px ${cityColors[i]})`,
+                }}
+                style={{
+                  filter: `drop-shadow(0 0 4px ${cityColors[i]}60)`,
+                }}
               />
             ))}
           </LineChart>

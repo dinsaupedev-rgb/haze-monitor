@@ -11,11 +11,11 @@ import { X, Plus, Search } from "lucide-react";
 
 const MAX_CITIES = 5;
 const CITY_COLORS = [
-  "#3b82f6",
-  "#ef4444",
-  "#22c55e",
-  "#f59e0b",
-  "#8b5cf6",
+  "#00f0ff",  // cyan
+  "#ff00aa",  // pink
+  "#b400ff",  // purple
+  "#39ff14",  // green
+  "#f0ff00",  // yellow
 ];
 
 interface SelectedCity {
@@ -29,16 +29,40 @@ interface SelectedCity {
 
 function CityCard({
   data,
+  colorIndex,
   onRemove,
 }: {
   data: AqiData;
+  colorIndex: number;
   onRemove: () => void;
 }) {
+  const accentColor = CITY_COLORS[colorIndex % CITY_COLORS.length];
+
   return (
-    <div className="relative rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5 shadow-sm transition-shadow hover:shadow-md">
+    <div
+      className="relative rounded-xl p-5 transition-all duration-300 hover:scale-[1.01]"
+      style={{
+        backgroundColor: "rgba(13, 13, 26, 0.7)",
+        border: `1px solid ${accentColor}30`,
+        boxShadow: `0 0 10px ${accentColor}15, 0 4px 12px rgba(0, 0, 0, 0.3)`,
+        backdropFilter: "blur(12px)",
+      }}
+    >
       <button
         onClick={onRemove}
-        className="absolute top-3 right-3 p-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+        className="absolute top-3 right-3 p-1 rounded-full transition-all"
+        style={{
+          color: accentColor,
+          opacity: 0.6,
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.opacity = "1";
+          e.currentTarget.style.backgroundColor = `${accentColor}15`;
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.opacity = "0.6";
+          e.currentTarget.style.backgroundColor = "transparent";
+        }}
         aria-label={`Remove ${data.city}`}
       >
         <X className="w-4 h-4" />
@@ -48,7 +72,10 @@ function CityCard({
         <AqiGauge aqi={data.aqi} city={data.city} size="md" />
 
         <div className="w-full">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 text-center mb-2">
+          <p
+            className="text-xs text-center mb-2 opacity-50"
+            style={{ color: accentColor }}
+          >
             {data.country}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -72,41 +99,66 @@ function CityCard({
 
 function CityCardWithData({
   slug,
+  colorIndex,
   onRemove,
 }: {
   slug: string;
+  colorIndex: number;
   onRemove: () => void;
 }) {
   const { data, error, isLoading } = useAqiCity(slug);
+  const accentColor = CITY_COLORS[colorIndex % CITY_COLORS.length];
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5 shadow-sm animate-pulse">
-        <div className="w-28 h-28 mx-auto rounded-full bg-zinc-200 dark:bg-zinc-700 mb-3" />
-        <div className="h-4 bg-zinc-200 dark:bg-zinc-700 rounded w-2/3 mx-auto mb-2" />
-        <div className="h-3 bg-zinc-200 dark:bg-zinc-700 rounded w-1/2 mx-auto" />
+      <div
+        className="rounded-xl p-5 animate-pulse"
+        style={{
+          backgroundColor: "rgba(13, 13, 26, 0.5)",
+          border: "1px solid rgba(0, 240, 255, 0.08)",
+        }}
+      >
+        <div
+          className="w-28 h-28 mx-auto rounded-full mb-3"
+          style={{ backgroundColor: "rgba(0, 240, 255, 0.04)" }}
+        />
+        <div
+          className="h-4 rounded w-2/3 mx-auto mb-2"
+          style={{ backgroundColor: "rgba(0, 240, 255, 0.04)" }}
+        />
+        <div
+          className="h-3 rounded w-1/2 mx-auto"
+          style={{ backgroundColor: "rgba(0, 240, 255, 0.04)" }}
+        />
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="relative rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5 shadow-sm">
+      <div
+        className="relative rounded-xl p-5"
+        style={{
+          backgroundColor: "rgba(13, 13, 26, 0.5)",
+          border: "1px solid rgba(255, 0, 64, 0.2)",
+        }}
+      >
         <button
           onClick={onRemove}
-          className="absolute top-3 right-3 p-1 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+          className="absolute top-3 right-3 p-1 rounded-full"
+          style={{ color: "#ff0040" }}
           aria-label="Remove"
         >
           <X className="w-4 h-4" />
         </button>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 text-center mt-6">
+        <p className="text-sm text-center mt-6 opacity-50" style={{ color: "#ff0040" }}>
           Failed to load data
         </p>
       </div>
     );
   }
 
-  return <CityCard data={data} onRemove={onRemove} />;
+  return <CityCard data={data} colorIndex={colorIndex} onRemove={onRemove} />;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -151,9 +203,24 @@ function SearchDropdown({
   if (!data?.results?.length && !isLoading) return null;
 
   return (
-    <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-lg overflow-hidden z-50 max-h-64 overflow-y-auto">
+    <div
+      className="absolute top-full left-0 right-0 mt-1 rounded-xl overflow-hidden z-50 max-h-64 overflow-y-auto"
+      style={{
+        backgroundColor: "rgba(13, 13, 26, 0.97)",
+        border: "1px solid rgba(0, 240, 255, 0.2)",
+        boxShadow: "0 0 12px rgba(0, 240, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.5)",
+        backdropFilter: "blur(16px)",
+      }}
+    >
       {isLoading && (
-        <div className="p-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
+        <div
+          className="p-4 text-center text-sm"
+          style={{
+            color: "#00f0ff",
+            fontFamily: "var(--font-jetbrains), monospace",
+            opacity: 0.7,
+          }}
+        >
           Searching...
         </div>
       )}
@@ -166,18 +233,28 @@ function SearchDropdown({
             onClick={() => onSelect({ slug, name: result.displayName })}
             disabled={isAlreadySelected}
             className={`w-full text-left px-4 py-3 transition-colors flex items-center justify-between ${
-              isAlreadySelected
-                ? "opacity-50 cursor-not-allowed"
-                : "hover:bg-zinc-50 dark:hover:bg-zinc-700/50"
+              isAlreadySelected ? "opacity-40 cursor-not-allowed" : ""
             }`}
+            style={{
+              borderBottom: "1px solid rgba(0, 240, 255, 0.06)",
+              fontFamily: "var(--font-jetbrains), monospace",
+            }}
+            onMouseEnter={(e) => {
+              if (!isAlreadySelected) {
+                e.currentTarget.style.backgroundColor = "rgba(0, 240, 255, 0.06)";
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "transparent";
+            }}
           >
-            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            <p className="text-sm font-medium" style={{ color: "#e0e0e0" }}>
               {result.displayName}
             </p>
             {isAlreadySelected ? (
-              <span className="text-xs text-zinc-400">Added</span>
+              <span className="text-xs opacity-40" style={{ color: "#4a4a6a" }}>Added</span>
             ) : (
-              <Plus className="w-4 h-4 text-zinc-400" />
+              <Plus className="w-4 h-4" style={{ color: "#4a4a6a" }} />
             )}
           </button>
         );
@@ -277,23 +354,40 @@ export default function ComparePage() {
   }));
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-screen cyber-grid-bg" style={{ backgroundColor: "#0a0a0f" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50">
+          <h1
+            className="text-3xl font-bold neon-text-cyan"
+            style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+          >
             Compare Cities
           </h1>
-          <p className="mt-2 text-zinc-500 dark:text-zinc-400">
+          <p
+            className="mt-2 text-sm opacity-50"
+            style={{ color: "#8b8ba0" }}
+          >
             Search and add up to {MAX_CITIES} cities to compare their air quality side
             by side.
           </p>
         </div>
 
+        {/* Neon divider */}
+        <div
+          className="h-[1px] w-full mb-8"
+          style={{
+            background: "linear-gradient(90deg, rgba(0, 240, 255, 0.3), rgba(180, 0, 255, 0.3), transparent)",
+          }}
+        />
+
         {/* Search Bar */}
         <div className="relative mb-8" data-search-container>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400" />
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5"
+              style={{ color: "#00f0ff" }}
+            />
             <input
               type="text"
               value={searchKeyword}
@@ -303,7 +397,22 @@ export default function ComparePage() {
               }}
               onFocus={() => setShowDropdown(true)}
               placeholder="Search for a city (e.g. Kuala Lumpur, Tokyo, Jakarta)..."
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-shadow"
+              className="w-full pl-10 pr-4 py-3 rounded-xl text-sm transition-all"
+              style={{
+                backgroundColor: "rgba(13, 13, 26, 0.7)",
+                border: "1px solid rgba(0, 240, 255, 0.15)",
+                color: "#e0e0e0",
+                fontFamily: "var(--font-jetbrains), monospace",
+                backdropFilter: "blur(12px)",
+              }}
+              onFocusCapture={(e) => {
+                e.currentTarget.style.borderColor = "rgba(0, 240, 255, 0.5)";
+                e.currentTarget.style.boxShadow = "0 0 12px rgba(0, 240, 255, 0.2)";
+              }}
+              onBlurCapture={(e) => {
+                e.currentTarget.style.borderColor = "rgba(0, 240, 255, 0.15)";
+                e.currentTarget.style.boxShadow = "none";
+              }}
             />
           </div>
           {showDropdown && searchKeyword.length >= 2 && (
@@ -319,24 +428,40 @@ export default function ComparePage() {
         {selectedCities.length > 0 && (
           <div className="flex items-center gap-2 mb-6 flex-wrap">
             <div className="flex gap-2 flex-wrap">
-              {selectedCities.map((city, i) => (
-                <span
-                  key={city.slug}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium text-white"
-                  style={{ backgroundColor: CITY_COLORS[i] }}
-                >
-                  {city.name}
-                  <button
-                    onClick={() => removeCity(city.slug)}
-                    className="ml-0.5 hover:opacity-70"
-                    aria-label={`Remove ${city.name}`}
+              {selectedCities.map((city, i) => {
+                const color = CITY_COLORS[i % CITY_COLORS.length];
+                return (
+                  <span
+                    key={city.slug}
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium"
+                    style={{
+                      backgroundColor: `${color}15`,
+                      border: `1px solid ${color}40`,
+                      color: color,
+                      textShadow: `0 0 4px ${color}30`,
+                      fontFamily: "var(--font-jetbrains), monospace",
+                      boxShadow: `0 0 6px ${color}15`,
+                    }}
                   >
-                    <X className="w-3 h-3" />
-                  </button>
-                </span>
-              ))}
+                    {city.name}
+                    <button
+                      onClick={() => removeCity(city.slug)}
+                      className="ml-0.5 hover:opacity-70"
+                      aria-label={`Remove ${city.name}`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                );
+              })}
             </div>
-            <span className="text-xs text-zinc-400">
+            <span
+              className="text-xs opacity-40"
+              style={{
+                color: "#4a4a6a",
+                fontFamily: "var(--font-jetbrains), monospace",
+              }}
+            >
               {selectedCities.length}/{MAX_CITIES}
               {selectedCities.length >= MAX_CITIES && " (max)"}
             </span>
@@ -355,13 +480,22 @@ export default function ComparePage() {
         {/* Empty State */}
         {selectedCities.length === 0 && (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="w-16 h-16 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mb-4">
-              <Search className="w-8 h-8 text-zinc-300 dark:text-zinc-600" />
+            <div
+              className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
+              style={{
+                backgroundColor: "rgba(0, 240, 255, 0.06)",
+                border: "1px solid rgba(0, 240, 255, 0.12)",
+              }}
+            >
+              <Search className="w-8 h-8" style={{ color: "#00f0ff", opacity: 0.4 }} />
             </div>
-            <h2 className="text-lg font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
+            <h2
+              className="text-lg font-semibold mb-2"
+              style={{ color: "#e0e0e0" }}
+            >
               No cities selected
             </h2>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md">
+            <p className="text-sm max-w-md opacity-50" style={{ color: "#8b8ba0" }}>
               Search and add cities to compare their air quality. You can compare
               up to {MAX_CITIES} cities at once.
             </p>
@@ -371,10 +505,11 @@ export default function ComparePage() {
         {/* City Cards Grid */}
         {selectedCities.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-10">
-            {selectedCities.map((city) => (
+            {selectedCities.map((city, i) => (
               <CityCardWithData
                 key={city.slug}
                 slug={city.slug}
+                colorIndex={i}
                 onRemove={() => removeCity(city.slug)}
               />
             ))}
@@ -383,8 +518,11 @@ export default function ComparePage() {
 
         {/* Trend Chart */}
         {selectedCities.length >= 2 && chartData.length > 0 && (
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-4">
+          <div className="cyber-glass p-6">
+            <h2
+              className="text-lg font-semibold mb-4 neon-text-cyan"
+              style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+            >
               24-Hour AQI Trend Comparison
             </h2>
             <AqiTrendChart data={chartData} cities={chartCities} height={300} />
@@ -392,8 +530,11 @@ export default function ComparePage() {
         )}
 
         {selectedCities.length === 1 && (
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 shadow-sm text-center">
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <div className="cyber-glass p-6 text-center">
+            <p
+              className="text-sm opacity-40"
+              style={{ color: "#8b8ba0", fontFamily: "var(--font-jetbrains), monospace" }}
+            >
               Add at least one more city to see the trend comparison chart.
             </p>
           </div>

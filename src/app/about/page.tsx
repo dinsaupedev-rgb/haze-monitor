@@ -1,11 +1,8 @@
+"use client";
+
 import type { Metadata } from "next";
 import { AQI_CATEGORIES, POLLUTANTS, APP_NAME } from "@/lib/constants";
 import { ExternalLink, Wind, Heart, Activity, Info } from "lucide-react";
-
-export const metadata: Metadata = {
-  title: `About — ${APP_NAME}`,
-  description: `Learn about Air Quality Index (AQI), pollutants, health guidelines, and data sources used by ${APP_NAME}.`,
-};
 
 const HEALTH_GUIDELINES = [
   {
@@ -49,47 +46,79 @@ const POLLUTANT_SOURCES: Record<string, string> = {
   co: "Vehicle exhaust, unvented space heaters, faulty furnaces, wildfires",
 };
 
+const SECTION_COLORS = {
+  activity: "#00f0ff",
+  info: "#f0ff00",
+  wind: "#39ff14",
+  link: "#b400ff",
+  heart: "#ff0040",
+};
+
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className="min-h-screen cyber-grid-bg" style={{ backgroundColor: "#0a0a0f" }}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-zinc-900 dark:text-zinc-50 mb-3">
+          <h1
+            className="text-4xl font-bold mb-3 glitch-text neon-text-cyan"
+            data-text={`About ${APP_NAME}`}
+            style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+          >
             About {APP_NAME}
           </h1>
-          <p className="text-lg text-zinc-500 dark:text-zinc-400 max-w-2xl mx-auto">
+          <p
+            className="text-lg max-w-2xl mx-auto opacity-50"
+            style={{ color: "#8b8ba0" }}
+          >
             Your trusted source for real-time air quality monitoring and health
             information across Southeast Asia and beyond.
           </p>
         </div>
 
+        {/* Neon divider */}
+        <div
+          className="h-[1px] w-full mb-12"
+          style={{
+            background: "linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.4), rgba(180, 0, 255, 0.4), transparent)",
+          }}
+        />
+
         {/* Section 1: What is AQI */}
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/30">
-              <Activity className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div
+              className="p-2 rounded-lg"
+              style={{
+                backgroundColor: `${SECTION_COLORS.activity}10`,
+                border: `1px solid ${SECTION_COLORS.activity}25`,
+              }}
+            >
+              <Activity className="w-5 h-5" style={{ color: SECTION_COLORS.activity }} />
             </div>
-            <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2
+              className="text-2xl font-semibold neon-text-cyan"
+              style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+            >
               What is AQI?
             </h2>
           </div>
-          <div className="prose prose-zinc dark:prose-invert max-w-none">
-            <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              The <strong>Air Quality Index (AQI)</strong> is a standardized metric
+          <div className="cyber-glass p-6">
+            <p className="leading-relaxed opacity-80" style={{ color: "#b0b0c0" }}>
+              The <strong style={{ color: "#00f0ff" }}>Air Quality Index (AQI)</strong> is a standardized metric
               used to communicate how polluted the air is and what associated health
-              effects might be of concern. The AQI scale runs from <strong>0 to
+              effects might be of concern. The AQI scale runs from <strong style={{ color: "#00f0ff" }}>0 to
               500</strong>, where lower values represent better air quality and
               higher values indicate greater health risk.
             </p>
-            <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed mt-3">
+            <p className="leading-relaxed mt-3 opacity-80" style={{ color: "#b0b0c0" }}>
               AQI is calculated based on the concentration of major air pollutants,
               including particulate matter (PM2.5 and PM10), ground-level ozone,
               nitrogen dioxide, sulfur dioxide, and carbon monoxide. The pollutant
               with the highest sub-index determines the overall AQI reading.
             </p>
-            <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed mt-3">
-              This system is based on the <strong>US EPA AQI standard</strong>,
+            <p className="leading-relaxed mt-3 opacity-80" style={{ color: "#b0b0c0" }}>
+              This system is based on the <strong style={{ color: "#00f0ff" }}>US EPA AQI standard</strong>,
               which divides air quality into six categories, each with its own color
               code and health recommendations.
             </p>
@@ -99,10 +128,19 @@ export default function AboutPage() {
         {/* Section 2: AQI Scale Legend */}
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/30">
-              <Info className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <div
+              className="p-2 rounded-lg"
+              style={{
+                backgroundColor: `${SECTION_COLORS.info}10`,
+                border: `1px solid ${SECTION_COLORS.info}25`,
+              }}
+            >
+              <Info className="w-5 h-5" style={{ color: SECTION_COLORS.info }} />
             </div>
-            <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2
+              className="text-2xl font-semibold neon-text-cyan"
+              style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+            >
               AQI Scale Legend
             </h2>
           </div>
@@ -110,29 +148,46 @@ export default function AboutPage() {
             {AQI_CATEGORIES.map((cat) => (
               <div
                 key={cat.label}
-                className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden shadow-sm"
+                className="rounded-xl overflow-hidden transition-all duration-200 hover:scale-[1.005]"
+                style={{
+                  backgroundColor: "rgba(13, 13, 26, 0.7)",
+                  border: `1px solid ${cat.color}30`,
+                  boxShadow: `0 0 8px ${cat.color}10`,
+                }}
               >
                 <div className="flex items-stretch">
-                  {/* Color bar */}
+                  {/* Color bar with glow */}
                   <div
                     className="w-2 sm:w-3 flex-shrink-0"
-                    style={{ backgroundColor: cat.color }}
+                    style={{
+                      backgroundColor: cat.color,
+                      boxShadow: `0 0 8px ${cat.color}50, 0 0 16px ${cat.color}25`,
+                    }}
                   />
                   <div className="flex-1 p-4">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                       <div className="flex items-center gap-3">
                         <span
-                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold text-white"
-                          style={{ backgroundColor: cat.color }}
+                          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold"
+                          style={{
+                            backgroundColor: `${cat.color}20`,
+                            border: `1px solid ${cat.color}50`,
+                            color: cat.color,
+                            textShadow: `0 0 4px ${cat.color}40`,
+                            fontFamily: "var(--font-jetbrains), monospace",
+                          }}
                         >
                           {cat.range[0]}–{cat.range[1]}
                         </span>
-                        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                        <h3
+                          className="text-base font-semibold"
+                          style={{ color: "#e0e0e0" }}
+                        >
                           {cat.label}
                         </h3>
                       </div>
                     </div>
-                    <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+                    <p className="mt-1.5 text-sm opacity-50" style={{ color: "#8b8ba0" }}>
                       {cat.healthImplications}
                     </p>
                   </div>
@@ -145,10 +200,19 @@ export default function AboutPage() {
         {/* Section 3: Pollutant Guide */}
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
-              <Wind className="w-5 h-5 text-green-600 dark:text-green-400" />
+            <div
+              className="p-2 rounded-lg"
+              style={{
+                backgroundColor: `${SECTION_COLORS.wind}10`,
+                border: `1px solid ${SECTION_COLORS.wind}25`,
+              }}
+            >
+              <Wind className="w-5 h-5" style={{ color: SECTION_COLORS.wind }} />
             </div>
-            <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2
+              className="text-2xl font-semibold neon-text-cyan"
+              style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+            >
               Pollutant Guide
             </h2>
           </div>
@@ -156,23 +220,29 @@ export default function AboutPage() {
             {Object.entries(POLLUTANTS).map(([key, pollutant]) => (
               <div
                 key={key}
-                className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5 shadow-sm"
+                className="cyber-glass p-5"
               >
                 <div className="flex items-start justify-between mb-2">
                   <div>
-                    <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                    <h3 className="text-base font-semibold" style={{ color: "#e0e0e0" }}>
                       {pollutant.fullName}
                     </h3>
-                    <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                    <p
+                      className="text-xs font-medium uppercase tracking-wider opacity-40"
+                      style={{
+                        color: "#00f0ff",
+                        fontFamily: "var(--font-jetbrains), monospace",
+                      }}
+                    >
                       {key} • {pollutant.unit}
                     </p>
                   </div>
                 </div>
-                <p className="text-sm text-zinc-600 dark:text-zinc-300 mb-2">
+                <p className="text-sm mb-2 opacity-70" style={{ color: "#b0b0c0" }}>
                   {pollutant.description}
                 </p>
-                <p className="text-xs text-zinc-400 dark:text-zinc-500">
-                  <span className="font-medium">Sources:</span>{" "}
+                <p className="text-xs opacity-40" style={{ color: "#8b8ba0", fontFamily: "var(--font-jetbrains), monospace" }}>
+                  <span className="font-medium" style={{ color: "#00f0ff" }}>Sources:</span>{' '}
                   {POLLUTANT_SOURCES[key]}
                 </p>
               </div>
@@ -183,10 +253,19 @@ export default function AboutPage() {
         {/* Section 4: Data Sources */}
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/30">
-              <ExternalLink className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <div
+              className="p-2 rounded-lg"
+              style={{
+                backgroundColor: `${SECTION_COLORS.link}10`,
+                border: `1px solid ${SECTION_COLORS.link}25`,
+              }}
+            >
+              <ExternalLink className="w-5 h-5" style={{ color: SECTION_COLORS.link }} />
             </div>
-            <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2
+              className="text-2xl font-semibold neon-text-cyan"
+              style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+            >
               Data Sources
             </h2>
           </div>
@@ -195,20 +274,32 @@ export default function AboutPage() {
               href="https://aqicn.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="group rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+              className="group cyber-glass p-5 transition-all duration-200"
+              style={{ textDecoration: "none" }}
             >
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  style={{
+                    backgroundColor: "rgba(0, 240, 255, 0.08)",
+                    border: "1px solid rgba(0, 240, 255, 0.15)",
+                  }}
+                >
                   <span className="text-lg">🌐</span>
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <h3
+                    className="text-base font-semibold neon-text-cyan transition-colors"
+                    style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+                  >
                     WAQI (aqicn.org)
                   </h3>
-                  <p className="text-xs text-zinc-400">World Air Quality Index</p>
+                  <p className="text-xs opacity-40" style={{ color: "#8b8ba0" }}>
+                    World Air Quality Index
+                  </p>
                 </div>
               </div>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="text-sm opacity-50" style={{ color: "#8b8ba0" }}>
                 Primary data source providing real-time AQI measurements from
                 monitoring stations worldwide. Powered by a network of government
                 and independent air quality monitoring stations.
@@ -219,20 +310,36 @@ export default function AboutPage() {
               href="https://openweathermap.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="group rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5 shadow-sm hover:border-amber-300 dark:hover:border-amber-700 transition-colors"
+              className="group cyber-glass p-5 transition-all duration-200"
+              style={{ textDecoration: "none" }}
             >
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  style={{
+                    backgroundColor: "rgba(240, 255, 0, 0.08)",
+                    border: "1px solid rgba(240, 255, 0, 0.15)",
+                  }}
+                >
                   <span className="text-lg">☀️</span>
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  <h3
+                    className="text-base font-semibold transition-colors"
+                    style={{
+                      color: "#f0ff00",
+                      textShadow: "0 0 6px rgba(240, 255, 0, 0.3)",
+                      fontFamily: "var(--font-jetbrains), monospace",
+                    }}
+                  >
                     OpenWeatherMap
                   </h3>
-                  <p className="text-xs text-zinc-400">Weather & Air Pollution API</p>
+                  <p className="text-xs opacity-40" style={{ color: "#8b8ba0" }}>
+                    Weather & Air Pollution API
+                  </p>
                 </div>
               </div>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="text-sm opacity-50" style={{ color: "#8b8ba0" }}>
                 Supplementary weather data and air pollution forecasts. Provides
                 comprehensive meteorological data to enhance air quality analysis
                 and predictions.
@@ -244,14 +351,23 @@ export default function AboutPage() {
         {/* Section 5: Health Guidelines */}
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 rounded-lg bg-red-100 dark:bg-red-900/30">
-              <Heart className="w-5 h-5 text-red-600 dark:text-red-400" />
+            <div
+              className="p-2 rounded-lg"
+              style={{
+                backgroundColor: `${SECTION_COLORS.heart}10`,
+                border: `1px solid ${SECTION_COLORS.heart}25`,
+              }}
+            >
+              <Heart className="w-5 h-5" style={{ color: SECTION_COLORS.heart }} />
             </div>
-            <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2
+              className="text-2xl font-semibold neon-text-cyan"
+              style={{ fontFamily: "var(--font-jetbrains), monospace" }}
+            >
               Health Guidelines
             </h2>
           </div>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
+          <p className="text-sm mb-4 opacity-40" style={{ color: "#8b8ba0" }}>
             Based on recommendations from the World Health Organization (WHO) and
             the US Environmental Protection Agency (EPA).
           </p>
@@ -259,13 +375,16 @@ export default function AboutPage() {
             {HEALTH_GUIDELINES.map((guide) => (
               <div
                 key={guide.title}
-                className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5 shadow-sm"
+                className="cyber-glass p-5"
               >
                 <div className="text-2xl mb-2">{guide.icon}</div>
-                <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+                <h3
+                  className="text-base font-semibold mb-1"
+                  style={{ color: "#e0e0e0" }}
+                >
                   {guide.title}
                 </h3>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                <p className="text-sm opacity-50" style={{ color: "#8b8ba0" }}>
                   {guide.tip}
                 </p>
               </div>
@@ -274,14 +393,21 @@ export default function AboutPage() {
         </section>
 
         {/* Footer */}
-        <footer className="text-center py-8 border-t border-zinc-200 dark:border-zinc-800">
-          <p className="text-sm text-zinc-400 dark:text-zinc-500">
+        <footer
+          className="text-center py-8"
+          style={{ borderTop: "1px solid rgba(0, 240, 255, 0.08)" }}
+        >
+          <p
+            className="text-sm opacity-40"
+            style={{ color: "#8b8ba0" }}
+          >
             Built with{" "}
             <a
               href="https://nextjs.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+              className="neon-text-cyan"
+              style={{ opacity: 0.8 }}
             >
               Next.js
             </a>
@@ -290,7 +416,8 @@ export default function AboutPage() {
               href="https://aqicn.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+              className="neon-text-cyan"
+              style={{ opacity: 0.8 }}
             >
               WAQI
             </a>{" "}
@@ -299,12 +426,16 @@ export default function AboutPage() {
               href="https://openweathermap.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+              className="neon-text-cyan"
+              style={{ opacity: 0.8 }}
             >
               OpenWeatherMap
             </a>
           </p>
-          <p className="text-xs text-zinc-300 dark:text-zinc-600 mt-2">
+          <p
+            className="text-xs mt-2 opacity-20"
+            style={{ color: "#4a4a6a" }}
+          >
             © {new Date().getFullYear()} {APP_NAME}. Air quality data is for
             informational purposes only.
           </p>

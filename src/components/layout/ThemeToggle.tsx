@@ -15,7 +15,11 @@ export default function ThemeToggle() {
   if (!mounted) {
     return (
       <button
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200 text-lg transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        className="flex h-9 w-9 items-center justify-center rounded-full text-lg transition-all"
+        style={{
+          backgroundColor: "rgba(0, 240, 255, 0.08)",
+          border: "1px solid rgba(0, 240, 255, 0.15)",
+        }}
         aria-label="Toggle theme"
         disabled
       >
@@ -29,7 +33,12 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200 text-lg transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+      className="flex h-9 w-9 items-center justify-center rounded-full text-lg transition-all hover:scale-110"
+      style={{
+        backgroundColor: "rgba(0, 240, 255, 0.08)",
+        border: "1px solid rgba(0, 240, 255, 0.2)",
+        boxShadow: "0 0 6px rgba(0, 240, 255, 0.1)",
+      }}
       aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
     >
       {isDark ? "☀️" : "🌙"}

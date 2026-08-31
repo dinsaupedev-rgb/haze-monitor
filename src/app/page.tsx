@@ -12,25 +12,35 @@ const AqiMap = dynamic(() => import("@/components/map/AqiMap"), {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#030712",
-        color: "#9ca3af",
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        backgroundColor: "#0a0a0f",
+        fontFamily: "var(--font-jetbrains), monospace",
       }}
     >
       <div style={{ textAlign: "center" }}>
+        {/* Neon spinner */}
         <div
           style={{
-            width: "40px",
-            height: "40px",
-            border: "3px solid #374151",
-            borderTopColor: "#3b82f6",
+            width: "48px",
+            height: "48px",
+            border: "2px solid rgba(0, 240, 255, 0.1)",
+            borderTopColor: "#00f0ff",
             borderRadius: "50%",
             animation: "spin 0.8s linear infinite",
             margin: "0 auto 16px",
+            boxShadow: "0 0 10px rgba(0, 240, 255, 0.3), 0 0 20px rgba(0, 240, 255, 0.1)",
           }}
         />
-        <p style={{ fontSize: "14px" }}>Loading map...</p>
+        <p
+          style={{
+            fontSize: "13px",
+            color: "#00f0ff",
+            textShadow: "0 0 8px rgba(0, 240, 255, 0.4)",
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+          }}
+        >
+          Loading map...
+        </p>
       </div>
     </div>
   ),

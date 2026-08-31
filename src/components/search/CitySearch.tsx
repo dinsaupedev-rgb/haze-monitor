@@ -8,6 +8,7 @@ export default function CitySearch() {
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const map = useMap();
@@ -34,6 +35,7 @@ export default function CitySearch() {
         !inputRef.current.contains(e.target as Node)
       ) {
         setIsOpen(false);
+        setIsFocused(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -47,35 +49,57 @@ export default function CitySearch() {
     setDebouncedQuery('');
   }
 
+  const containerStyle: React.CSSProperties = {
+    position: 'absolute',
+    top: '16px',
+    left: '16px',
+    zIndex: 1000,
+    width: '300px',
+  };
+
+  const inputContainerStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    backgroundColor: 'rgba(10, 10, 15, 0.92)',
+    borderRadius: '12px',
+    border: isFocused
+      ? '1px solid rgba(0, 240, 255, 0.5)'
+      : '1px solid rgba(0, 240, 255, 0.15)',
+    padding: '0 12px',
+    backdropFilter: 'blur(16px)',
+    boxShadow: isFocused
+      ? '0 0 12px rgba(0, 240, 255, 0.2), 0 0 24px rgba(0, 240, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.3)'
+      : '0 4px 12px rgba(0, 0, 0, 0.3)',
+    transition: 'border-color 0.2s, box-shadow 0.2s',
+  };
+
+  const dropdownStyle: React.CSSProperties = {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    marginTop: '4px',
+    backgroundColor: 'rgba(10, 10, 15, 0.97)',
+    borderRadius: '12px',
+    border: '1px solid rgba(0, 240, 255, 0.2)',
+    overflow: 'hidden',
+    maxHeight: '300px',
+    overflowY: 'auto',
+    boxShadow: '0 0 12px rgba(0, 240, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.5)',
+    backdropFilter: 'blur(16px)',
+  };
+
   return (
-    <div
-      style={{
-        position: 'absolute',
-        top: '16px',
-        left: '16px',
-        zIndex: 1000,
-        width: '300px',
-      }}
-    >
+    <div style={containerStyle}>
       <div style={{ position: 'relative' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            backgroundColor: 'rgba(17, 24, 39, 0.95)',
-            borderRadius: '12px',
-            border: '1px solid rgba(75, 85, 99, 0.5)',
-            padding: '0 12px',
-            backdropFilter: 'blur(8px)',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
-          }}
-        >
+        <div style={inputContainerStyle}>
           <svg
             style={{
               width: '16px',
               height: '16px',
-              color: '#9ca3af',
+              color: isFocused ? '#00f0ff' : '#4a4a6a',
               flexShrink: 0,
+              transition: 'color 0.2s',
             }}
             fill="none"
             viewBox="0 0 24 24"
@@ -100,18 +124,24 @@ export default function CitySearch() {
               }
             }}
             onFocus={() => {
+              setIsFocused(true);
               if (query.length > 0) {
                 setIsOpen(true);
               }
+            }}
+            onBlur={() => {
+              // Delay to allow dropdown click to register
+              setTimeout(() => setIsFocused(false), 200);
             }}
             style={{
               width: '100%',
               padding: '10px 8px',
               fontSize: '14px',
-              color: '#f9fafb',
+              color: '#e0e0e0',
               backgroundColor: 'transparent',
               border: 'none',
               outline: 'none',
+              fontFamily: 'var(--font-jetbrains), monospace',
             }}
           />
           {query && (
@@ -124,11 +154,18 @@ export default function CitySearch() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#9ca3af',
+                color: '#4a4a6a',
                 cursor: 'pointer',
                 padding: '4px',
                 display: 'flex',
                 alignItems: 'center',
+                transition: 'color 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = '#ff00aa';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = '#4a4a6a';
               }}
             >
               <svg
@@ -150,23 +187,7 @@ export default function CitySearch() {
 
         {/* Results dropdown */}
         {isOpen && results.length > 0 && (
-          <div
-            ref={dropdownRef}
-            style={{
-              position: 'absolute',
-              top: '100%',
-              left: 0,
-              right: 0,
-              marginTop: '4px',
-              backgroundColor: 'rgba(17, 24, 39, 0.98)',
-              borderRadius: '12px',
-              border: '1px solid rgba(75, 85, 99, 0.5)',
-              overflow: 'hidden',
-              maxHeight: '300px',
-              overflowY: 'auto',
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
-            }}
-          >
+          <div ref={dropdownRef} style={dropdownStyle}>
             {results.map((result) => (
               <button
                 key={result.id}
@@ -175,17 +196,17 @@ export default function CitySearch() {
                   width: '100%',
                   padding: '10px 14px',
                   textAlign: 'left',
-                  color: '#f9fafb',
+                  color: '#e0e0e0',
                   backgroundColor: 'transparent',
                   border: 'none',
-                  borderBottom: '1px solid rgba(75, 85, 99, 0.3)',
+                  borderBottom: '1px solid rgba(0, 240, 255, 0.06)',
                   cursor: 'pointer',
                   fontSize: '13px',
+                  fontFamily: 'var(--font-jetbrains), monospace',
                   transition: 'background-color 0.15s',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor =
-                    'rgba(59, 130, 246, 0.2)';
+                  e.currentTarget.style.backgroundColor = 'rgba(0, 240, 255, 0.08)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = 'transparent';
@@ -201,21 +222,15 @@ export default function CitySearch() {
         {isOpen && isLoading && debouncedQuery.length >= 2 && (
           <div
             style={{
-              position: 'absolute',
-              top: '100%',
-              left: 0,
-              right: 0,
-              marginTop: '4px',
-              backgroundColor: 'rgba(17, 24, 39, 0.98)',
-              borderRadius: '12px',
-              border: '1px solid rgba(75, 85, 99, 0.5)',
+              ...dropdownStyle,
               padding: '12px 14px',
-              color: '#9ca3af',
-              fontSize: '13px',
               textAlign: 'center',
+              fontSize: '13px',
+              color: '#00f0ff',
+              fontFamily: 'var(--font-jetbrains), monospace',
             }}
           >
-            Searching...
+            <span style={{ opacity: 0.7 }}>Searching...</span>
           </div>
         )}
 
@@ -226,18 +241,12 @@ export default function CitySearch() {
           results.length === 0 && (
             <div
               style={{
-                position: 'absolute',
-                top: '100%',
-                left: 0,
-                right: 0,
-                marginTop: '4px',
-                backgroundColor: 'rgba(17, 24, 39, 0.98)',
-                borderRadius: '12px',
-                border: '1px solid rgba(75, 85, 99, 0.5)',
+                ...dropdownStyle,
                 padding: '12px 14px',
-                color: '#9ca3af',
-                fontSize: '13px',
                 textAlign: 'center',
+                fontSize: '13px',
+                color: '#4a4a6a',
+                fontFamily: 'var(--font-jetbrains), monospace',
               }}
             >
               No cities found
